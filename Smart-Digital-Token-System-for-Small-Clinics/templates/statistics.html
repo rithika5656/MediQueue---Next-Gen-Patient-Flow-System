@@ -4,77 +4,128 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Statistics Dashboard - Smart Token System</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=2">
+    <title>MediQueue — Analytics Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css?v=3">
     <style>
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
             margin-bottom: 2rem;
         }
 
         .stat-card {
             background: var(--surface);
-            padding: 2rem;
-            border-radius: 1.5rem;
+            padding: 1.75rem;
+            border-radius: var(--radius-lg);
             box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.9);
             transition: all 0.3s ease;
-            border: 1px solid rgba(255, 255, 255, 0.8);
+            position: relative;
+            overflow: hidden;
         }
 
         .stat-card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-4px);
             box-shadow: var(--shadow-lg);
         }
 
-        .stat-value {
-            font-size: 3rem;
-            font-weight: 900;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin: 0.5rem 0;
+        .stat-card-accent {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            border-radius: 4px 0 0 4px;
         }
 
-        .stat-label {
-            color: var(--text-light);
-            font-size: 0.9rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+        .accent-blue {
+            background: var(--gradient-primary);
+        }
+
+        .accent-green {
+            background: linear-gradient(135deg, #06d6a0, #059669);
+        }
+
+        .accent-yellow {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .accent-purple {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        }
+
+        .accent-red {
+            background: var(--emergency-gradient);
         }
 
         .stat-icon {
-            font-size: 2.5rem;
+            font-size: 2rem;
             margin-bottom: 0.5rem;
         }
 
-        .chart-container {
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            font-family: 'Outfit', sans-serif;
+            margin: 0.25rem 0;
+            line-height: 1;
+        }
+
+        .stat-sub {
+            font-size: 0.8rem;
+            color: var(--text-lighter);
+            margin-top: 0.25rem;
+        }
+
+        .chart-wrapper {
             background: var(--surface);
-            padding: 2rem;
-            border-radius: 1.5rem;
+            padding: 1.75rem;
+            border-radius: var(--radius-lg);
             box-shadow: var(--shadow);
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .time-filter {
             display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
+            gap: 0.75rem;
             flex-wrap: wrap;
+            margin-bottom: 2rem;
         }
 
         .filter-btn {
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.75rem;
-            border: 2px solid var(--primary);
+            padding: 0.6rem 1.25rem;
+            border-radius: var(--radius);
+            border: 2px solid #e2e8f0;
             background: transparent;
-            color: var(--primary);
+            color: var(--text-light);
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            font-family: 'Inter', sans-serif;
         }
 
         .filter-btn.active {
@@ -83,10 +134,135 @@
             border-color: transparent;
         }
 
-        .progress-ring {
-            width: 150px;
-            height: 150px;
-            margin: 0 auto;
+        .filter-btn:hover:not(.active) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Bar chart */
+        #flowChart {
+            height: 260px;
+            display: flex;
+            align-items: flex-end;
+            gap: 0.5rem;
+            justify-content: space-around;
+            padding: 0 0.5rem;
+        }
+
+        .bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .bar {
+            width: 100%;
+            border-radius: 0.5rem 0.5rem 0 0;
+            background: linear-gradient(to top, #2563eb, #60a5fa);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            min-height: 4px;
+        }
+
+        .bar-count {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .bar-hour {
+            font-size: 0.7rem;
+            color: var(--text-lighter);
+            white-space: nowrap;
+        }
+
+        /* Priority donut */
+        .priority-breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .priority-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: var(--radius);
+            border: 1px solid #f1f5f9;
+        }
+
+        .priority-count {
+            font-size: 2rem;
+            font-weight: 900;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .priority-dot-lg {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Peak hours */
+        .peak-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.875rem 1rem;
+            background: #f8fafc;
+            border-radius: var(--radius);
+            margin-bottom: 0.75rem;
+            border: 1px solid #f1f5f9;
+        }
+
+        .peak-rank {
+            font-size: 1.25rem;
+            font-weight: 900;
+            font-family: 'Outfit', sans-serif;
+            color: var(--primary);
+            width: 32px;
+        }
+
+        /* Donut */
+        .donut-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        /* Setting input row */
+        .setting-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .setting-row input {
+            max-width: 100px;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width:768px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+
+            .priority-breakdown {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -95,213 +271,267 @@
     <div class="container fade-in">
         <div class="header">
             <div>
-                <h1>📊 Statistics Dashboard</h1>
-                <p style="color: var(--text-light); font-size: 1.05rem;">Real-time analytics and insights</p>
+                <h1><i class="fa-solid fa-chart-pie" style="margin-right:0.5rem;"></i>Analytics Dashboard</h1>
+                <p style="color:var(--text-light);">Real-time insights · Offline-First Mode</p>
             </div>
-            <a href="/" class="btn btn-secondary">🏠 Home</a>
+            <div style="display:flex;gap:0.75rem;align-items:center;">
+                <a href="/api/export-csv?period=today" class="btn btn-secondary" id="btn-export-csv">
+                    <i class="fa-solid fa-file-csv"></i> Export CSV
+                </a>
+                <a href="/" class="btn btn-primary">
+                    <i class="fa-solid fa-house"></i> Home
+                </a>
+            </div>
         </div>
 
+        <!-- Time Filter -->
         <div class="time-filter">
-            <button class="filter-btn active" onclick="filterStats('today')">Today</button>
-            <button class="filter-btn" onclick="filterStats('week')">This Week</button>
-            <button class="filter-btn" onclick="filterStats('month')">This Month</button>
-            <button class="filter-btn" onclick="filterStats('all')">All Time</button>
+            <button class="filter-btn active" onclick="filterStats('today', this)">Today</button>
+            <button class="filter-btn" onclick="filterStats('week', this)">This Week</button>
+            <button class="filter-btn" onclick="filterStats('month', this)">This Month</button>
+            <button class="filter-btn" onclick="filterStats('all', this)">All Time</button>
         </div>
 
+        <!-- Stat Cards -->
         <div class="stats-grid">
-            <div class="stat-card scale-in" style="animation-delay: 0.1s;">
+            <div class="stat-card scale-in" style="animation-delay:0.1s;">
+                <div class="stat-card-accent accent-blue"></div>
                 <div class="stat-icon">👥</div>
                 <div class="stat-label">Total Patients</div>
-                <div class="stat-value" id="totalPatients">0</div>
+                <div class="stat-value" id="totalPatients" style="color:var(--primary);">0</div>
             </div>
-
-            <div class="stat-card scale-in" style="animation-delay: 0.2s;">
+            <div class="stat-card scale-in" style="animation-delay:0.15s;">
+                <div class="stat-card-accent accent-green"></div>
                 <div class="stat-icon">✅</div>
                 <div class="stat-label">Completed</div>
-                <div class="stat-value" id="completedCount">0</div>
+                <div class="stat-value" id="completedCount" style="color:#059669;">0</div>
+                <div class="stat-sub" id="completionRateSub"></div>
             </div>
-
-            <div class="stat-card scale-in" style="animation-delay: 0.3s;">
+            <div class="stat-card scale-in" style="animation-delay:0.2s;">
+                <div class="stat-card-accent accent-yellow"></div>
                 <div class="stat-icon">⏳</div>
-                <div class="stat-label">Waiting</div>
-                <div class="stat-value" id="waitingCount">0</div>
+                <div class="stat-label">Waiting Now</div>
+                <div class="stat-value" id="waitingCount" style="color:var(--warning);">0</div>
             </div>
-
-            <div class="stat-card scale-in" style="animation-delay: 0.4s;">
+            <div class="stat-card scale-in" style="animation-delay:0.25s;">
+                <div class="stat-card-accent accent-purple"></div>
                 <div class="stat-icon">⏱️</div>
-                <div class="stat-label">Avg Wait Time</div>
-                <div class="stat-value" id="avgWaitTime">0<span style="font-size: 1.5rem;">min</span></div>
+                <div class="stat-label">Est. Wait Time</div>
+                <div class="stat-value" id="avgWaitTime" style="color:#7c3aed;">0<span
+                        style="font-size:1.25rem;">m</span></div>
+            </div>
+            <div class="stat-card scale-in" style="animation-delay:0.3s;">
+                <div class="stat-card-accent accent-red"></div>
+                <div class="stat-icon">🚨</div>
+                <div class="stat-label">Emergency</div>
+                <div class="stat-value" id="emergencyCount" style="color:var(--emergency);">0</div>
             </div>
         </div>
 
-        <div class="chart-container fade-in" style="animation-delay: 0.5s;">
-            <h3 style="margin-bottom: 1.5rem;">📈 Patient Flow Today</h3>
-            <div id="flowChart"
-                style="height: 300px; display: flex; align-items: flex-end; gap: 1rem; justify-content: space-around;">
-                <!-- Chart will be generated here -->
-            </div>
+        <!-- Flow Chart -->
+        <div class="chart-wrapper fade-in" style="animation-delay:0.35s;">
+            <div class="chart-title"><i class="fa-solid fa-chart-bar" style="color:var(--primary);"></i> Patient Flow
+                (Hourly)</div>
+            <div id="flowChart"></div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
-            <div class="chart-container fade-in" style="animation-delay: 0.6s;">
-                <h3 style="margin-bottom: 1.5rem;">🕐 Peak Hours</h3>
+        <div class="two-col">
+            <!-- Peak Hours -->
+            <div class="chart-wrapper fade-in" style="animation-delay:0.4s;">
+                <div class="chart-title"><i class="fa-solid fa-fire" style="color:var(--emergency);"></i> Peak Hours
+                </div>
                 <div id="peakHours">
-                    <p style="color: var(--text-light);">Loading data...</p>
+                    <p style="color:var(--text-lighter);">No data yet…</p>
                 </div>
             </div>
 
-            <div class="chart-container fade-in" style="animation-delay: 0.7s;">
-                <h3 style="margin-bottom: 1.5rem;">📊 Status Distribution</h3>
-                <div id="statusDistribution"
-                    style="display: flex; justify-content: center; align-items: center; min-height: 200px;">
-                    <div class="progress-ring">
-                        <svg width="150" height="150">
-                            <circle cx="75" cy="75" r="60" fill="none" stroke="#e0e7ff" stroke-width="15" />
-                            <circle id="progressCircle" cx="75" cy="75" r="60" fill="none" stroke="url(#gradient)"
-                                stroke-width="15" stroke-dasharray="377" stroke-dashoffset="94"
-                                transform="rotate(-90 75 75)" />
-                            <defs>
-                                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#06d6a0;stop-opacity:1" />
-                                    <stop offset="100%" style="stop-color:#05b589;stop-opacity:1" />
-                                </linearGradient>
-                            </defs>
-                        </svg>
+            <!-- Priority Breakdown -->
+            <div class="chart-wrapper fade-in" style="animation-delay:0.45s;">
+                <div class="chart-title"><i class="fa-solid fa-signal" style="color:var(--primary);"></i> Priority
+                    Breakdown</div>
+                <div class="priority-breakdown">
+                    <div class="priority-item">
+                        <div class="priority-dot-lg" style="background:var(--emergency);"></div>
+                        <div>
+                            <div class="priority-count" id="pb-emergency" style="color:var(--emergency);">0</div>
+                            <div style="font-size:0.8rem;font-weight:600;color:var(--text-light);">Emergency</div>
+                        </div>
+                    </div>
+                    <div class="priority-item">
+                        <div class="priority-dot-lg" style="background:var(--senior);"></div>
+                        <div>
+                            <div class="priority-count" id="pb-senior" style="color:#92400e;">0</div>
+                            <div style="font-size:0.8rem;font-weight:600;color:var(--text-light);">Senior</div>
+                        </div>
+                    </div>
+                    <div class="priority-item" style="grid-column:1/-1;">
+                        <div class="priority-dot-lg" style="background:var(--primary);"></div>
+                        <div>
+                            <div class="priority-count" id="pb-normal" style="color:var(--primary);">0</div>
+                            <div style="font-size:0.8rem;font-weight:600;color:var(--text-light);">Normal</div>
+                        </div>
                     </div>
                 </div>
-                <p style="text-align: center; color: var(--text-light); margin-top: 1rem;">
-                    <span id="completionRate"
-                        style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">0%</span> Completion Rate
-                </p>
+
+                <!-- Completion Rate Donut -->
+                <div style="margin-top:1.25rem;text-align:center;">
+                    <div class="donut-wrapper">
+                        <svg width="120" height="120">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="12" />
+                            <circle id="donutCircle" cx="60" cy="60" r="50" fill="none" stroke="url(#donutGrad)"
+                                stroke-width="12" stroke-dasharray="314" stroke-dashoffset="314"
+                                transform="rotate(-90 60 60)" stroke-linecap="round" />
+                            <defs>
+                                <linearGradient id="donutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#2563eb" />
+                                    <stop offset="100%" stop-color="#06d6a0" />
+                                </linearGradient>
+                            </defs>
+                            <text x="60" y="64" text-anchor="middle" font-family="Outfit,sans-serif" font-size="20"
+                                font-weight="900" fill="#1a202c" id="donutText">0%</text>
+                        </svg>
+                    </div>
+                    <p style="font-size:0.85rem;color:var(--text-light);font-weight:600;">Completion Rate</p>
+                </div>
             </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="chart-wrapper fade-in" style="animation-delay:0.5s;">
+            <div class="chart-title"><i class="fa-solid fa-gear" style="color:var(--text-light);"></i> System Settings
+            </div>
+            <div class="setting-row">
+                <label style="margin:0; white-space:nowrap;">
+                    <i class="fa-solid fa-stopwatch" style="margin-right:0.4rem;color:var(--primary);"></i>
+                    Avg. Consultation Duration (minutes):
+                </label>
+                <input type="number" id="avgConsultInput" min="1" max="60" value="5" style="width:90px;">
+                <button class="btn btn-primary" onclick="saveSettings()" id="btn-save-settings">
+                    <i class="fa-solid fa-floppy-disk"></i> Save
+                </button>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-lighter); margin-top:0.75rem;">
+                This value is used to calculate estimated waiting times for all patients.
+            </p>
         </div>
     </div>
 
-    <script src="/static/js/app.js"></script>
+    <div class="toast-container" id="toastContainer"></div>
+
     <script>
-        let currentFilter = 'today';
+        let currentPeriod = 'today';
 
         async function loadStats() {
             try {
-                const response = await fetch(`/api/statistics?period=${currentFilter}`);
-                const data = await response.json();
+                const res = await fetch(`/api/statistics?period=${currentPeriod}`);
+                const data = await res.json();
 
                 document.getElementById('totalPatients').textContent = data.total;
                 document.getElementById('completedCount').textContent = data.completed;
                 document.getElementById('waitingCount').textContent = data.waiting;
-                document.getElementById('avgWaitTime').innerHTML = `${data.avgWaitTime}<span style="font-size: 1.5rem;">min</span>`;
+                document.getElementById('avgWaitTime').innerHTML = `${data.avgWaitTime}<span style="font-size:1.25rem;">m</span>`;
 
-                // Update completion rate
                 const rate = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
-                document.getElementById('completionRate').textContent = `${rate}%`;
+                document.getElementById('completionRateSub').textContent = `${rate}% completion rate`;
 
-                // Update progress circle
-                const circumference = 377;
-                const offset = circumference - (circumference * rate / 100);
-                document.getElementById('progressCircle').style.strokeDashoffset = offset;
+                // Priority
+                const pb = data.priorityBreakdown || {};
+                document.getElementById('pb-emergency').textContent = pb.emergency || 0;
+                document.getElementById('pb-senior').textContent = pb.senior || 0;
+                document.getElementById('pb-normal').textContent = pb.normal || 0;
+                document.getElementById('emergencyCount').textContent = pb.emergency || 0;
 
-                // Generate flow chart
-                generateFlowChart(data.hourlyFlow || []);
+                // Donut
+                const circ = 314;
+                document.getElementById('donutCircle').style.strokeDashoffset = circ - (circ * rate / 100);
+                document.getElementById('donutText').textContent = `${rate}%`;
 
-                // Show peak hours
-                displayPeakHours(data.peakHours || []);
-            } catch (error) {
-                console.error('Failed to load statistics:', error);
+                // Flow chart
+                renderFlowChart(data.hourlyFlow || []);
+                renderPeakHours(data.peakHours || []);
+
+                // Settings
+                if (data.avgConsultMinutes) {
+                    document.getElementById('avgConsultInput').value = data.avgConsultMinutes;
+                }
+            } catch (err) {
+                console.error('Stats load failed:', err);
             }
         }
 
-        function generateFlowChart(hourlyData) {
+        function renderFlowChart(hourly) {
             const chart = document.getElementById('flowChart');
             chart.innerHTML = '';
-
-            if (hourlyData.length === 0) {
-                chart.innerHTML = '<p style="color: var(--text-light); margin: auto;">No data available</p>';
+            if (hourly.length === 0) {
+                chart.innerHTML = '<p style="color:var(--text-lighter);margin:auto;">No data for this period</p>';
                 return;
             }
-
-            const maxValue = Math.max(...hourlyData.map(h => h.count));
-
-            hourlyData.forEach((item, index) => {
-                const height = maxValue > 0 ? (item.count / maxValue) * 250 : 0;
-                const bar = document.createElement('div');
-                bar.style.cssText = `
-                    flex: 1;
-                    height: ${height}px;
-                    background: linear-gradient(to top, #06d6a0, #7ff5d4);
-                    border-radius: 0.5rem 0.5rem 0 0;
-                    position: relative;
-                    transition: all 0.3s ease;
-                    cursor: pointer;
-                    animation: slideUp 0.5s ease-out ${index * 0.05}s both;
-                `;
-
-                bar.innerHTML = `
-                    <div style="position: absolute; top: -2rem; left: 50%; transform: translateX(-50%); font-weight: 700; color: var(--primary);">${item.count}</div>
-                    <div style="position: absolute; bottom: -2rem; left: 50%; transform: translateX(-50%); font-size: 0.8rem; color: var(--text-light); white-space: nowrap;">${item.hour}</div>
-                `;
-
-                bar.addEventListener('mouseenter', () => {
-                    bar.style.transform = 'scaleY(1.05)';
-                    bar.style.filter = 'brightness(1.1)';
-                });
-
-                bar.addEventListener('mouseleave', () => {
-                    bar.style.transform = 'scaleY(1)';
-                    bar.style.filter = 'brightness(1)';
-                });
-
-                chart.appendChild(bar);
+            const max = Math.max(...hourly.map(h => h.count), 1);
+            hourly.forEach((item, i) => {
+                const pct = (item.count / max) * 220;
+                const col = document.createElement('div');
+                col.className = 'bar-col';
+                col.innerHTML = `
+                <div class="bar-count">${item.count}</div>
+                <div class="bar" style="height:${Math.max(pct, 4)}px; animation:slideUp 0.4s ease ${i * 0.03}s both;"></div>
+                <div class="bar-hour">${item.hour}</div>
+            `;
+                chart.appendChild(col);
             });
         }
 
-        function displayPeakHours(peakHours) {
-            const container = document.getElementById('peakHours');
-
-            if (peakHours.length === 0) {
-                container.innerHTML = '<p style="color: var(--text-light);">No data available</p>';
-                return;
-            }
-
-            container.innerHTML = peakHours.map((hour, index) => `
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: rgba(94, 96, 206, 0.05); border-radius: 0.75rem; margin-bottom: 0.75rem; animation: fadeIn 0.5s ease-out ${index * 0.1}s both;">
-                    <span style="font-weight: 600;">${hour.time}</span>
-                    <span class="badge badge-calling">${hour.count} patients</span>
-                </div>
-            `).join('');
+        const rankIcons = ['🥇', '🥈', '🥉'];
+        function renderPeakHours(peaks) {
+            const el = document.getElementById('peakHours');
+            if (!peaks.length) { el.innerHTML = '<p style="color:var(--text-lighter);">No data yet</p>'; return; }
+            el.innerHTML = peaks.map((h, i) => `
+            <div class="peak-item">
+                <span class="peak-rank">${rankIcons[i] || (i + 1) + '.'}</span>
+                <span style="font-weight:600;">${h.time}</span>
+                <span class="badge badge-normal">${h.count} patients</span>
+            </div>
+        `).join('');
         }
 
-        function filterStats(period) {
-            currentFilter = period;
-
-            // Update button states
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            event.target.classList.add('active');
-
-            // Reload stats with filter
+        function filterStats(period, btn) {
+            currentPeriod = period;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('btn-export-csv').href = `/api/export-csv?period=${period}`;
             loadStats();
         }
 
-        // Add animation keyframe
+        async function saveSettings() {
+            const val = parseInt(document.getElementById('avgConsultInput').value);
+            if (!val || val < 1) { showToast('Enter a valid duration', 'error'); return; }
+            try {
+                await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: 'avg_consult_minutes', value: String(val) })
+                });
+                showToast(`Avg consultation time set to ${val} min`, 'success');
+                loadStats();
+            } catch (e) { showToast('Failed to save', 'error'); }
+        }
+
+        function showToast(msg, type = 'info') {
+            const icons = { success: 'fa-check-circle', error: 'fa-circle-xmark', info: 'fa-circle-info' };
+            const colors = { success: '#06d6a0', error: '#ef4444', info: '#2563eb' };
+            const container = document.getElementById('toastContainer');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.innerHTML = `<i class="fa-solid ${icons[type]}" style="color:${colors[type]};font-size:1.2rem;"></i><span>${msg}</span>`;
+            container.appendChild(t);
+            setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.4s'; }, 3000);
+            setTimeout(() => t.remove(), 3500);
+        }
+
         const style = document.createElement('style');
-        style.textContent = `
-            @keyframes slideUp {
-                from {
-                    height: 0;
-                    opacity: 0;
-                }
-                to {
-                    opacity: 1;
-                }
-            }
-        `;
+        style.textContent = `@keyframes slideUp { from{height:0;opacity:0} to{opacity:1} }`;
         document.head.appendChild(style);
 
-        // Load stats on page load
         loadStats();
-
-        // Refresh every 30 seconds
         setInterval(loadStats, 30000);
     </script>
 </body>

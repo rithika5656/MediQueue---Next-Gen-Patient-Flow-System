@@ -4,113 +4,344 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Queue Display - Smart Token System</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+    <title>MediQueue — Live Queue Display</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;800;900&family=Inter:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body {
-            background: linear-gradient(135deg, #1a1d29 0%, #2d1b4e 100%);
-            color: white;
-            overflow: hidden;
-            position: relative;
+        :root {
+            --emergency: #ef4444;
+            --senior: #f59e0b;
+            --normal: #2563eb;
+            --success: #06d6a0;
+            --bg: #0b1120;
+            --surface: rgba(255, 255, 255, 0.06);
+            --border: rgba(255, 255, 255, 0.10);
         }
 
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Background mesh */
         body::before {
             content: '';
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at 20% 50%, rgba(94, 96, 206, 0.15) 0%, transparent 50%),
-                radial-gradient(circle at 80% 50%, rgba(6, 214, 160, 0.15) 0%, transparent 50%);
-            animation: pulseBackground 8s ease-in-out infinite;
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 10% 0%, rgba(37, 99, 235, 0.18) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 100%, rgba(6, 214, 160, 0.12) 0%, transparent 50%);
+            z-index: 0;
+            pointer-events: none;
         }
 
-        @keyframes pulseBackground {
-
-            0%,
-            100% {
-                opacity: 0.5;
-            }
-
-            50% {
-                opacity: 1;
-            }
-        }
-
-        .grid-display {
+        /* ===== HEADER ===== */
+        .display-header {
             display: grid;
-            grid-template-columns: 1.5fr 1fr;
-            height: 100vh;
-            gap: 3px;
-            background: rgba(255, 255, 255, 0.05);
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            padding: 1.5rem 3rem;
+            background: rgba(255, 255, 255, 0.04);
+            border-bottom: 1px solid var(--border);
             position: relative;
             z-index: 1;
         }
 
-        .main-display {
-            background: linear-gradient(135deg, rgba(26, 29, 41, 0.95) 0%, rgba(45, 27, 78, 0.95) 100%);
-            backdrop-filter: blur(20px);
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.75rem;
+            font-weight: 900;
+        }
+
+        .brand-icon {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, #2563eb, #06d6a0);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.4);
+        }
+
+        .header-center {
+            text-align: center;
+        }
+
+        .header-time {
+            font-size: 2.5rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            color: white;
+        }
+
+        .header-date {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 0.1rem;
+        }
+
+        .header-right {
+            text-align: right;
+        }
+
+        .offline-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(6, 214, 160, 0.12);
+            border: 1px solid rgba(6, 214, 160, 0.3);
+            color: #6ee7b7;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #06d6a0;
+            animation: livePulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes livePulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                box-shadow: 0 0 0 0 rgba(6, 214, 160, 0.5);
+            }
+
+            50% {
+                opacity: 0.7;
+                box-shadow: 0 0 0 6px rgba(6, 214, 160, 0);
+            }
+        }
+
+        /* ===== MAIN GRID ===== */
+        .display-main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== CURRENT PATIENT (LEFT) ===== */
+        .current-panel {
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border-right: 1px solid var(--border);
+        }
+
+        .now-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 1.5rem;
+        }
+
+        .current-token-ring {
+            position: relative;
+            width: 280px;
+            height: 280px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 4rem;
-            position: relative;
+            margin: 0 auto 2rem;
         }
 
-        .side-display {
-            background: rgba(15, 23, 42, 0.95);
-            backdrop-filter: blur(20px);
-            padding: 2rem;
-            overflow-y: auto;
+        .token-ring-bg {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 3px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 0 60px rgba(37, 99, 235, 0.15), 0 0 60px rgba(37, 99, 235, 0.1);
         }
 
-        .token-large {
-            font-size: 18rem;
-            font-weight: 900;
-            line-height: 1;
-            background: linear-gradient(135deg, #06d6a0 0%, #7ff5d4 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-shadow: 0 0 80px rgba(6, 214, 160, 0.5);
-            filter: drop-shadow(0 0 40px rgba(6, 214, 160, 0.6));
-            animation: tokenPulse 3s ease-in-out infinite;
+        .token-ring-bg.emergency {
+            border-color: rgba(239, 68, 68, 0.5);
+            box-shadow: inset 0 0 60px rgba(239, 68, 68, 0.15), 0 0 80px rgba(239, 68, 68, 0.2);
+            animation: emergencyGlow 1.5s ease-in-out infinite;
         }
 
-        @keyframes tokenPulse {
+        @keyframes emergencyGlow {
 
             0%,
             100% {
-                transform: scale(1);
+                box-shadow: inset 0 0 60px rgba(239, 68, 68, 0.15), 0 0 40px rgba(239, 68, 68, 0.2);
             }
 
             50% {
-                transform: scale(1.05);
+                box-shadow: inset 0 0 80px rgba(239, 68, 68, 0.2), 0 0 80px rgba(239, 68, 68, 0.3);
             }
         }
 
-        .upcoming-item {
-            display: flex;
-            justify-content: space-between;
-            background: rgba(255, 255, 255, 0.08);
-            padding: 1.5rem;
-            border-radius: 1rem;
-            margin-bottom: 1rem;
-            font-size: 1.5rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.3s ease;
-            animation: slideInRight 0.5s ease-out;
+        .token-ring-bg.senior {
+            border-color: rgba(245, 158, 11, 0.5);
+            box-shadow: inset 0 0 60px rgba(245, 158, 11, 0.12), 0 0 60px rgba(245, 158, 11, 0.15);
         }
 
-        .upcoming-item:hover {
-            background: rgba(255, 255, 255, 0.12);
-            transform: translateX(5px);
+        #currentTokenNum {
+            font-size: 7rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .token-hash {
+            font-size: 3rem;
+            opacity: 0.5;
+        }
+
+        #currentPatientName {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 0.5rem;
+        }
+
+        .priority-strip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 0.06em;
+            margin-top: 1rem;
+        }
+
+        .priority-strip.emergency {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            animation: emergencyGlow 1.5s infinite;
+        }
+
+        .priority-strip.senior {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .priority-strip.normal {
+            background: rgba(37, 99, 235, 0.15);
+            color: #93c5fd;
+            border: 1px solid rgba(37, 99, 235, 0.3);
+        }
+
+        #noCurrentMsg {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 600;
+        }
+
+        /* ===== WAITING QUEUE (RIGHT) ===== */
+        .queue-panel {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .queue-panel-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .queue-panel-title span {
+            background: rgba(37, 99, 235, 0.3);
+            border: 1px solid rgba(37, 99, 235, 0.4);
+            color: #93c5fd;
+            padding: 0.2rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .queue-list-display {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .queue-list-display::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .queue-list-display::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+
+        .q-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+            animation: slideInRight 0.4s ease both;
+        }
+
+        .q-item:hover {
+            background: rgba(255, 255, 255, 0.09);
+        }
+
+        .q-item.emergency {
+            border-left: 3px solid var(--emergency);
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        .q-item.senior {
+            border-left: 3px solid var(--senior);
+            background: rgba(245, 158, 11, 0.06);
         }
 
         @keyframes slideInRight {
             from {
                 opacity: 0;
-                transform: translateX(30px);
+                transform: translateX(20px);
             }
 
             to {
@@ -119,83 +350,253 @@
             }
         }
 
-        .status-label {
-            font-size: 1.2rem;
-            text-transform: uppercase;
-            letter-spacing: 0.3rem;
-            color: rgba(255, 255, 255, 0.6);
-            font-weight: 700;
-            margin-bottom: 2rem;
+        .q-token {
+            font-size: 1.75rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            min-width: 60px;
+        }
+
+        .q-token.emergency {
+            color: var(--emergency);
+        }
+
+        .q-token.senior {
+            color: var(--senior);
+        }
+
+        .q-token.normal {
+            color: #93c5fd;
+        }
+
+        .q-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .q-name {
+            font-weight: 600;
+            font-size: 1.05rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .q-eta {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.45);
+            margin-top: 0.1rem;
+        }
+
+        .q-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            padding: 0.3rem 0.75rem;
+            border-radius: 2rem;
+        }
+
+        .q-badge.emergency {
+            background: rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+        }
+
+        .q-badge.senior {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+        }
+
+        .q-badge.normal {
+            background: rgba(37, 99, 235, 0.2);
+            color: #93c5fd;
+        }
+
+        /* ===== FOOTER ===== */
+        .display-footer {
+            padding: 1rem 3rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.4);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Empty state */
+        .empty-queue {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .empty-queue i {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 900px) {
+            .display-main {
+                grid-template-columns: 1fr;
+            }
+
+            .current-panel {
+                padding: 2rem;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .current-token-ring {
+                width: 200px;
+                height: 200px;
+            }
+
+            #currentTokenNum {
+                font-size: 5rem;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="grid-display">
-        <div class="main-display">
-            <h2 class="status-label">🔊 Currently Serving</h2>
-            <div id="currentToken" class="token-large">--</div>
-            <h1 id="currentName"
-                style="font-size: 3.5rem; margin-top: 2rem; font-weight: 700; text-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);">
-                Please Wait</h1>
+
+    <!-- Header -->
+    <div class="display-header">
+        <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-notes-medical"></i></div>
+            MediQueue
         </div>
-        <div class="side-display">
-            <h2 style="color: rgba(255, 255, 255, 0.8); margin-bottom: 2rem; font-size: 1.8rem; font-weight: 700;">📋
-                Upcoming Tokens</h2>
-            <div id="upcomingList">
-                <!-- Upcoming tokens -->
+        <div class="header-center">
+            <div class="header-time" id="headerTime">00:00:00</div>
+            <div class="header-date" id="headerDate"></div>
+        </div>
+        <div class="header-right">
+            <div class="offline-badge">
+                <div class="live-dot"></div>
+                LIVE · OFFLINE MODE
             </div>
         </div>
     </div>
 
-    <script>
-        let lastToken = null;
+    <!-- Main Display -->
+    <div class="display-main">
 
-        async function updateDisplay() {
+        <!-- Left: Current Token -->
+        <div class="current-panel">
+            <div class="now-label"><i class="fa-solid fa-stethoscope"></i> &nbsp;Now Serving</div>
+
+            <div id="currentSection">
+                <!-- Populated by JS -->
+                <div id="noCurrentMsg">Waiting for first patient…</div>
+            </div>
+        </div>
+
+        <!-- Right: Queue -->
+        <div class="queue-panel">
+            <div class="queue-panel-title">
+                <i class="fa-solid fa-list-ol"></i> Up Next
+                <span id="queueCount">0</span>
+            </div>
+            <div class="queue-list-display" id="queueList">
+                <div class="empty-queue">
+                    <i class="fa-solid fa-door-open"></i>
+                    No patients waiting
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="display-footer">
+        <span><i class="fa-solid fa-wifi" style="margin-right:0.4rem;"></i>Local Network · No Internet Required</span>
+        <span>MediQueue — Intelligent Patient Flow System</span>
+        <span id="completedToday">0 completed today</span>
+    </div>
+
+    <script>
+        const PRIORITY_ICONS = { emergency: '🚨', senior: '🧓', normal: '🔵' };
+        const PRIORITY_LABELS = { emergency: 'EMERGENCY', senior: 'SENIOR', normal: 'Normal' };
+
+        // Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('headerTime').textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('headerDate').textContent = now.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        async function refreshDisplay() {
             try {
                 const res = await fetch('/api/queue');
                 const data = await res.json();
 
+                // Current patient section
+                const section = document.getElementById('currentSection');
                 if (data.current) {
-                    const token = data.current.token;
-                    document.getElementById('currentToken').innerText = token < 10 ? `0${token}` : token;
-                    document.getElementById('currentName').innerText = data.current.name;
-
-                    // Voice announcement if token changed
-                    if (lastToken !== token) {
-                        announceToken(token);
-                        lastToken = token;
-                    }
+                    const p = data.current;
+                    const pri = p.priority || 'normal';
+                    section.innerHTML = `
+                    <div class="current-token-ring">
+                        <div class="token-ring-bg ${pri}"></div>
+                        <div id="currentTokenNum" style="color:${pri === 'emergency' ? '#fca5a5' : pri === 'senior' ? '#fcd34d' : '#93c5fd'}">
+                            <span class="token-hash">#</span>${p.token}
+                        </div>
+                    </div>
+                    <div id="currentPatientName">${p.name}</div>
+                    <div class="priority-strip ${pri}">
+                        ${PRIORITY_ICONS[pri]} ${PRIORITY_LABELS[pri]}
+                    </div>
+                `;
                 } else {
-                    document.getElementById('currentToken').innerText = '--';
-                    document.getElementById('currentName').innerText = 'Starting Soon';
+                    section.innerHTML = '<div id="noCurrentMsg">Waiting for first patient…</div>';
                 }
 
-                const list = document.getElementById('upcomingList');
+                // Queue list
+                const list = document.getElementById('queueList');
+                document.getElementById('queueCount').textContent = data.waiting.length;
+                document.getElementById('completedToday').textContent = `${data.completed_count} completed today`;
+
+                if (data.waiting.length === 0) {
+                    list.innerHTML = `<div class="empty-queue"><i class="fa-solid fa-door-open"></i>No patients waiting</div>`;
+                    return;
+                }
+
                 list.innerHTML = '';
-                data.waiting.slice(0, 5).forEach(p => {
+                data.waiting.slice(0, 10).forEach((p, i) => {
+                    const pri = p.priority || 'normal';
                     const div = document.createElement('div');
-                    div.className = 'upcoming-item fade-in';
+                    div.className = `q-item ${pri}`;
+                    div.style.animationDelay = `${i * 0.06}s`;
                     div.innerHTML = `
-                        <span style="font-weight: 700; color: var(--secondary)">#${p.token}</span>
-                        <span style="opacity: 0.8">${p.name}</span>
-                    `;
+                    <div class="q-token ${pri}">#${p.token}</div>
+                    <div class="q-info">
+                        <div class="q-name">${p.name}</div>
+                        <div class="q-eta"><i class="fa-regular fa-clock"></i> ~${p.est_wait_minutes} min wait</div>
+                    </div>
+                    <span class="q-badge ${pri}">${PRIORITY_LABELS[pri]}</span>
+                `;
                     list.appendChild(div);
                 });
-            } catch (err) {
-                console.error("Display update failed");
+
+                if (data.waiting.length > 10) {
+                    const more = document.createElement('div');
+                    more.style.cssText = 'text-align:center;padding:0.75rem;color:rgba(255,255,255,0.35);font-size:0.85rem;';
+                    more.textContent = `+ ${data.waiting.length - 10} more patients`;
+                    list.appendChild(more);
+                }
+
+            } catch (e) {
+                console.error('Display refresh failed', e);
             }
         }
 
-        function announceToken(token) {
-            const msg = new SpeechSynthesisUtterance();
-            msg.text = `Token number ${token}, please proceed to the consultation room.`;
-            msg.rate = 0.9;
-            window.speechSynthesis.speak(msg);
-        }
-
-        setInterval(updateDisplay, 3000);
-        updateDisplay();
+        refreshDisplay();
+        setInterval(refreshDisplay, 5000);
     </script>
 </body>
 

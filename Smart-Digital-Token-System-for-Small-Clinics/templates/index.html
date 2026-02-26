@@ -1,509 +1,765 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clinic Portal - Smart Token System</title>
-    <!-- Professional Typography -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- FontAwesome for Professional Icons -->
+    <title>MediQueue — Intelligent Patient Flow System</title>
+    <meta name="description" content="MediQueue: Offline-first smart token and queue management system for small clinics.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/static/css/style.css?v=2">
+    <link rel="stylesheet" href="/static/css/style.css?v=3">
     <style>
-        /* Specific override for Role Selection Background to match Theme */
+        /* ===== LANDING SCREEN ===== */
         #role-selector {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            /* slate-900 gradient */
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
+            position: fixed; inset: 0;
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 60%, #0f2044 100%);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            z-index: 2000; padding: 2rem;
+        }
+
+        .brand-logo {
+            display: flex; flex-direction: column;
+            align-items: center; margin-bottom: 3.5rem;
+            animation: fadeIn 0.8s ease both;
+        }
+
+        .brand-icon {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, #2563eb, #06d6a0);
+            border-radius: 24px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; color: white;
+            box-shadow: 0 16px 48px rgba(37,99,235,0.5);
+            margin-bottom: 1.25rem;
+        }
+
+        .brand-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem; font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; letter-spacing: -0.04em;
+        }
+
+        .brand-tagline {
+            color: #64748b; font-size: 0.95rem;
+            margin-top: 0.25rem; letter-spacing: 0.05em;
+            text-transform: uppercase; font-weight: 600;
         }
 
         .role-cards {
-            display: flex;
-            gap: 2rem;
-            margin-top: 3rem;
-            flex-wrap: wrap;
-            justify-content: center;
-            padding: 0 1rem;
+            display: flex; gap: 1.5rem; flex-wrap: wrap;
+            justify-content: center; max-width: 900px;
         }
 
         .role-card {
-            background: #ffffff;
-            padding: 2.5rem 2rem;
-            border-radius: 1rem;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            width: 260px;
-            text-decoration: none;
-            color: #1e293b;
-            /* slate-800 */
-            border: 1px solid #e2e8f0;
-            /* slate-200 */
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.12);
+            padding: 2rem 1.75rem;
+            border-radius: 1.25rem; text-align: center;
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+            width: 200px; text-decoration: none;
+            color: white; display: flex; flex-direction: column;
+            align-items: center; gap: 0.75rem;
+            animation: scaleIn 0.6s ease both;
         }
 
+        .role-card:nth-child(1) { animation-delay: 0.1s; }
+        .role-card:nth-child(2) { animation-delay: 0.2s; }
+        .role-card:nth-child(3) { animation-delay: 0.3s; }
+        .role-card:nth-child(4) { animation-delay: 0.4s; }
+
         .role-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-            border-color: #2563eb;
-            /* primary blue */
+            transform: translateY(-8px) scale(1.02);
+            background: rgba(255,255,255,0.12);
+            border-color: rgba(255,255,255,0.25);
+            box-shadow: 0 24px 48px rgba(0,0,0,0.3);
         }
 
         .role-icon {
-            font-size: 2.5rem;
-            margin-bottom: 1.5rem;
-            color: #2563eb;
-            /* primary blue */
-            background: #eff6ff;
-            /* blue-50 */
-            width: 80px;
-            height: 80px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
+            width: 64px; height: 64px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.75rem; margin-bottom: 0.25rem;
         }
 
-        .role-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            color: #1e293b;
+        .role-icon.reception { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .role-icon.doctor { background: linear-gradient(135deg, #059669, #047857); }
+        .role-icon.display { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+        .role-icon.analytics { background: linear-gradient(135deg, #ea580c, #c2410c); }
+
+        .role-title { font-size: 1rem; font-weight: 700; }
+        .role-desc { font-size: 0.8rem; color: #94a3b8; }
+
+        .offline-indicator {
+            position: fixed; top: 1.25rem; right: 1.25rem;
+            z-index: 2100;
         }
 
-        .role-desc {
-            font-size: 0.875rem;
-            color: #64748b;
-            /* slate-500 */
-        }
-
-        /* Portal Navigation */
+        /* ===== TOP BAR ===== */
         .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex; justify-content: space-between; align-items: center;
             padding: 1rem 2rem;
-            background: #fff;
-            border-bottom: 1px solid #e2e8f0;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            background: white; border-bottom: 1px solid #e2e8f0;
+            position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
         }
 
-        /* Transitions */
-        .dashboard-view {
-            display: none;
-            padding-top: 2rem;
-            min-height: calc(100vh - 70px);
+        .top-bar-brand {
+            font-weight: 800; font-size: 1.2rem;
+            display: flex; align-items: center; gap: 0.75rem;
+            color: #1e293b; font-family: 'Outfit', sans-serif;
         }
 
-        .dashboard-view.active {
-            display: block;
-            animation: fadeIn 0.4s ease-out;
+        .top-bar-brand .icon-box {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #2563eb, #06d6a0);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1rem;
         }
 
-        /* Queue List */
-        .queue-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid #e2e8f0;
-            transition: background-color 0.2s;
+        /* ===== VIEWS ===== */
+        .dashboard-view { display: none; padding: 2rem 0; min-height: calc(100vh - 64px); }
+        .dashboard-view.active { display: block; animation: fadeIn 0.4s ease-out; }
+
+        /* ===== RECEPTION FORM ===== */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+
+        .priority-select-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
+
+        .priority-option { cursor: pointer; }
+        .priority-option input[type=radio] { display: none; }
+        .priority-option label {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 0.5rem; padding: 1rem; border-radius: var(--radius);
+            border: 2px solid #e2e8f0; cursor: pointer;
+            transition: all 0.2s; text-align: center; font-size: 0.85rem; font-weight: 600;
+        }
+        .priority-option input:checked + label {
+            border-color: currentColor; box-shadow: 0 0 0 3px rgba(0,0,0,0.08);
+        }
+        .priority-option.p-normal input:checked + label {
+            background: var(--normal-light); color: var(--primary); border-color: var(--primary);
+        }
+        .priority-option.p-senior input:checked + label {
+            background: var(--senior-light); color: #92400e; border-color: var(--senior);
+        }
+        .priority-option.p-emergency input:checked + label {
+            background: var(--emergency-light); color: var(--emergency); border-color: var(--emergency);
         }
 
-        .queue-item:hover {
-            background-color: #f8fafc;
+        /* ===== STATS MINI CARDS ===== */
+        .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2rem; }
+        .mini-stat {
+            background: white; border-radius: var(--radius);
+            padding: 1.25rem; text-align: center;
+            box-shadow: var(--shadow-sm); border: 1px solid #f1f5f9;
+        }
+        .mini-stat-value { font-size: 2rem; font-weight: 800; font-family: 'Outfit', sans-serif; }
+        .mini-stat-label { font-size: 0.8rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.25rem; }
+
+        /* ===== DOCTOR VIEW ===== */
+        .doctor-grid { display: grid; grid-template-columns: 320px 1fr; gap: 2rem; }
+
+        .consultation-timer {
+            font-family: 'Outfit', monospace;
+            font-size: 1.1rem; font-weight: 700;
+            background: rgba(255,255,255,0.15);
+            border-radius: 0.75rem; padding: 0.5rem 1rem;
+            color: white; margin-top: 1rem; text-align: center;
         }
 
-        .queue-item:last-child {
-            border-bottom: none;
+        .queue-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+            background: #f8fafc;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            display: flex; justify-content: space-between; align-items: center;
         }
 
-        .token-display {
-            font-family: 'Inter', sans-serif;
-            font-variant-numeric: tabular-nums;
+        /* ===== MODAL PRIORITY STRIP ===== */
+        .modal-priority-strip {
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius);
+            margin: 1rem 0;
+            font-weight: 700; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .MPS-emergency { background: var(--emergency-light); color: var(--emergency); }
+        .MPS-senior { background: var(--senior-light); color: #92400e; }
+        .MPS-normal { background: var(--normal-light); color: var(--primary); }
+
+        /* ===== ETA CHIP ===== */
+        .eta-chip {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            background: rgba(37,99,235,0.08); color: var(--primary);
+            font-size: 0.8rem; font-weight: 600;
+            padding: 0.25rem 0.75rem; border-radius: 2rem;
         }
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .fade-in {
-            animation: fadeIn 0.4s ease-out forwards;
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .doctor-grid { grid-template-columns: 1fr; }
+            .mini-stats { grid-template-columns: 1fr 1fr; }
+            .priority-select-group { grid-template-columns: 1fr 1fr 1fr; }
         }
     </style>
 </head>
-
 <body>
 
-    <!-- ROLE SELECTOR -->
-    <div id="role-selector">
-        <div style="text-align: center;">
-            <i class="fa-solid fa-notes-medical" style="font-size: 4rem; color: #3b82f6; margin-bottom: 1rem;"></i>
-            <h1 style="font-size: 2.5rem; color: white; margin-bottom: 0.5rem; font-weight: 700;">Clinic Portal</h1>
-            <p style="color: #94a3b8; font-size: 1.1rem;">Secure Access Gateway</p>
-        </div>
+<!-- Offline LAN Indicator -->
+<div class="offline-indicator">
+    <span class="offline-badge">
+        <i class="fa-solid fa-wifi"></i> OFFLINE · LAN MODE
+    </span>
+</div>
 
-        <div class="role-cards">
-            <div class="role-card" onclick="enterPortal('reception')">
-                <div class="role-icon"><i class="fa-solid fa-hospital-user"></i></div>
-                <div class="role-title">Receptionist</div>
-                <div class="role-desc">Patient Registration</div>
-            </div>
-
-            <div class="role-card" onclick="enterPortal('doctor')">
-                <div class="role-icon"><i class="fa-solid fa-user-doctor"></i></div>
-                <div class="role-title">Doctor</div>
-                <div class="role-desc">Consultation & Queue</div>
-            </div>
-
-            <a href="/display" target="_blank" class="role-card">
-                <div class="role-icon"><i class="fa-solid fa-tv"></i></div>
-                <div class="role-title">Display Screen</div>
-                <div class="role-desc">Public Queue View</div>
-            </a>
-
-            <a href="/statistics" class="role-card">
-                <div class="role-icon"><i class="fa-solid fa-chart-pie"></i></div>
-                <div class="role-title">Analytics</div>
-                <div class="role-desc">Performance Stats</div>
-            </a>
-        </div>
+<!-- ===== LANDING ROLE SELECTOR ===== -->
+<div id="role-selector">
+    <div class="brand-logo">
+        <div class="brand-icon"><i class="fa-solid fa-notes-medical"></i></div>
+        <div class="brand-name">MediQueue</div>
+        <div class="brand-tagline">Intelligent Patient Flow Optimization</div>
     </div>
 
-    <!-- MAIN PORTAL CONTAINER -->
-    <div id="portal-container" style="display: none;">
-        <nav class="top-bar">
-            <div
-                style="font-weight: 700; font-size: 1.25rem; display: flex; align-items: center; gap: 0.75rem; color: #1e293b;">
-                <i class="fa-solid fa-notes-medical" style="color: #2563eb;"></i>
-                <span id="portal-title">Portal</span>
-            </div>
-            <button class="btn btn-secondary" onclick="exitPortal()">
+    <div class="role-cards">
+        <div class="role-card" onclick="enterPortal('reception')" id="btn-reception">
+            <div class="role-icon reception"><i class="fa-solid fa-hospital-user"></i></div>
+            <div class="role-title">Reception</div>
+            <div class="role-desc">Register Patients</div>
+        </div>
+
+        <div class="role-card" onclick="enterPortal('doctor')" id="btn-doctor">
+            <div class="role-icon doctor"><i class="fa-solid fa-user-doctor"></i></div>
+            <div class="role-title">Doctor</div>
+            <div class="role-desc">Manage Queue</div>
+        </div>
+
+        <a href="/display" target="_blank" class="role-card" id="btn-display">
+            <div class="role-icon display"><i class="fa-solid fa-tv"></i></div>
+            <div class="role-title">Display</div>
+            <div class="role-desc">Public Screen</div>
+        </a>
+
+        <a href="/statistics" class="role-card" id="btn-analytics">
+            <div class="role-icon analytics"><i class="fa-solid fa-chart-pie"></i></div>
+            <div class="role-title">Analytics</div>
+            <div class="role-desc">Dashboard</div>
+        </a>
+    </div>
+</div>
+
+<!-- ===== PORTAL CONTAINER ===== -->
+<div id="portal-container" style="display:none;">
+    <nav class="top-bar">
+        <div class="top-bar-brand">
+            <div class="icon-box"><i class="fa-solid fa-notes-medical"></i></div>
+            <span id="portal-title">MediQueue</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="offline-badge" style="position:static;">
+                <i class="fa-solid fa-wifi"></i> LAN · OFFLINE
+            </span>
+            <button class="btn btn-secondary" onclick="exitPortal()" id="btn-switch-role">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i> Switch Role
             </button>
-        </nav>
+        </div>
+    </nav>
 
-        <!-- RECEPTION VIEW -->
-        <div id="reception-view" class="dashboard-view container">
-            <div class="header">
-                <div>
-                    <h1><i class="fa-solid fa-hospital-user" style="color: #2563eb; margin-right: 0.5rem;"></i>
-                        Reception Dashboard</h1>
-                    <p>Register new patients and manage token issuance.</p>
-                </div>
-                <div class="btn btn-secondary" style="font-family: monospace; font-weight: 700; font-size: 1.1rem;">
+    <!-- ===== RECEPTION VIEW ===== -->
+    <div id="reception-view" class="dashboard-view container">
+        <div class="header">
+            <div>
+                <h1><i class="fa-solid fa-hospital-user" style="margin-right:0.5rem;"></i>Reception Dashboard</h1>
+                <p style="color:var(--text-light); margin-top:0.25rem;">Register patients and issue priority tokens.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:1rem;">
+                <div class="btn btn-secondary" style="font-family:monospace; font-weight:700;">
                     <i class="fa-regular fa-clock"></i> <span id="currentTime">00:00:00</span>
                 </div>
             </div>
-
-            <div class="card fade-in">
-                <h2
-                    style="margin-bottom: 1.5rem; font-size: 1.25rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem;">
-                    <i class="fa-solid fa-user-plus" style="margin-right: 0.5rem; color: #0f766e;"></i>
-                    New Patient Registration
-                </h2>
-                <form id="registrationForm">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
-                        <div class="input-group">
-                            <label for="p_name"><i class="fa-solid fa-user" style="margin-right: 0.25rem;"></i> Full
-                                Name</label>
-                            <input type="text" id="p_name" placeholder="E.g. John Doe" required>
-                        </div>
-                        <div class="input-group">
-                            <label for="p_phone"><i class="fa-solid fa-phone" style="margin-right: 0.25rem;"></i> Phone
-                                Number</label>
-                            <input type="tel" id="p_phone" placeholder="10-digit mobile number" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
-                        <i class="fa-solid fa-print"></i> Register & Generate Token
-                    </button>
-                </form>
-            </div>
-
-            <div style="margin-top: 2.5rem;">
-                <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; color: #64748b;">
-                    <i class="fa-solid fa-chart-simple"></i> Daily Overview
-                </h3>
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
-                    <div class="card" style="text-align: center; padding: 1.5rem;">
-                        <div
-                            style="font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">
-                            Total Patients</div>
-                        <div id="totalCount"
-                            style="font-size: 2.5rem; font-weight: 700; color: #2563eb; margin-top: 0.5rem;">0</div>
-                    </div>
-                    <div class="card" style="text-align: center; padding: 1.5rem;">
-                        <div
-                            style="font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">
-                            System Status</div>
-                        <div style="font-size: 1.25rem; margin-top: 1rem; color: #10b981; font-weight: 600;">
-                            <span class="status-indicator status-active"></span> Operational
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
 
-        <!-- DOCTOR VIEW -->
-        <div id="doctor-view" class="dashboard-view container">
-            <div class="header">
-                <div>
-                    <h1><i class="fa-solid fa-user-doctor" style="color: #2563eb; margin-right: 0.5rem;"></i> Doctor's
-                        Console</h1>
-                    <p>Manage patient queue and consultations.</p>
+        <div class="card fade-in">
+            <h2 style="margin-bottom:1.5rem; font-size:1.1rem; color:var(--text);">
+                <i class="fa-solid fa-user-plus" style="color:var(--primary);margin-right:0.5rem;"></i>
+                New Patient Registration
+            </h2>
+            <form id="registrationForm">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label for="p_name"><i class="fa-solid fa-user" style="margin-right:0.25rem;"></i> Full Name</label>
+                        <input type="text" id="p_name" placeholder="Patient full name" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="p_phone"><i class="fa-solid fa-phone" style="margin-right:0.25rem;"></i> Phone Number</label>
+                        <input type="tel" id="p_phone" placeholder="10-digit mobile number" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="p_age"><i class="fa-solid fa-calendar" style="margin-right:0.25rem;"></i> Age <span style="color:var(--text-lighter); font-weight:400;">(Auto-sets Senior for 60+)</span></label>
+                        <input type="number" id="p_age" placeholder="Age in years" min="0" max="120">
+                    </div>
                 </div>
-                <button class="btn btn-primary" onclick="callNext()">
-                    <i class="fa-solid fa-bullhorn"></i> Call Next Patient
-                </button>
-            </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
-                <!-- Currently Calling -->
-                <div class="current-card fade-in">
-                    <p
-                        style="opacity: 0.8; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;">
-                        In Consultation</p>
+                <div style="margin-bottom:1.25rem;">
+                    <label><i class="fa-solid fa-circle-exclamation" style="margin-right:0.25rem;"></i> Priority Level</label>
+                    <div class="priority-select-group">
+                        <div class="priority-option p-normal">
+                            <input type="radio" name="priority" id="pri-normal" value="normal" checked>
+                            <label for="pri-normal">
+                                <i class="fa-solid fa-circle" style="color:var(--primary);"></i>
+                                Normal
+                            </label>
+                        </div>
+                        <div class="priority-option p-senior">
+                            <input type="radio" name="priority" id="pri-senior" value="senior">
+                            <label for="pri-senior">
+                                <i class="fa-solid fa-person-cane" style="color:var(--senior);"></i>
+                                Senior (60+)
+                            </label>
+                        </div>
+                        <div class="priority-option p-emergency">
+                            <input type="radio" name="priority" id="pri-emergency" value="emergency">
+                            <label for="pri-emergency">
+                                <i class="fa-solid fa-triangle-exclamation" style="color:var(--emergency);"></i>
+                                Emergency
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;" id="btn-register">
+                    <i class="fa-solid fa-ticket"></i> Register &amp; Issue Token
+                </button>
+            </form>
+        </div>
+
+        <!-- Mini Stats -->
+        <div class="mini-stats">
+            <div class="mini-stat">
+                <div class="mini-stat-value" id="stat-total" style="color:var(--primary);">0</div>
+                <div class="mini-stat-label">Today's Patients</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-value" id="stat-waiting" style="color:var(--warning);">0</div>
+                <div class="mini-stat-label">In Queue</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-value" id="stat-completed" style="color:var(--success);">0</div>
+                <div class="mini-stat-label">Completed</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DOCTOR VIEW ===== -->
+    <div id="doctor-view" class="dashboard-view container">
+        <div class="header">
+            <div>
+                <h1><i class="fa-solid fa-user-doctor" style="margin-right:0.5rem;"></i>Doctor's Console</h1>
+                <p style="color:var(--text-light); margin-top:0.25rem;">Manage consultations with priority-aware queue.</p>
+            </div>
+            <button class="btn btn-primary" onclick="callNext()" id="btn-call-next">
+                <i class="fa-solid fa-bullhorn"></i> Call Next Patient
+            </button>
+        </div>
+
+        <div class="doctor-grid">
+            <!-- Currently Calling -->
+            <div>
+                <div class="current-card fade-in" id="current-patient-card">
+                    <p style="opacity:0.8; font-weight:600; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em;">
+                        <i class="fa-solid fa-stethoscope"></i> In Consultation
+                    </p>
                     <h1 id="doc-currentToken" class="token-display"
-                        style="font-size: 4.5rem; margin: 1.5rem 0; font-weight: 800; color: white;">--</h1>
-                    <h2 id="doc-currentName" style="margin: 0; font-size: 1.5rem; color: white; font-weight: 500;">No
-                        Patient Selected</h2>
-                    <div style="margin-top: 2.5rem;">
-                        <button class="btn"
-                            style="background: rgba(255,255,255,0.2); color: white; width: 100%; border: 1px solid rgba(255,255,255,0.3);"
-                            onclick="callNext()">
-                            <i class="fa-solid fa-check"></i> Complete & Next
+                        style="font-size:5rem; margin:1.25rem 0; font-weight:900; color:white; -webkit-text-fill-color:white;">--</h1>
+                    <h2 id="doc-currentName" style="margin:0; font-size:1.4rem; color:white; font-weight:500; -webkit-text-fill-color:white;">No Patient</h2>
+                    <div id="doc-currentPriority" style="margin-top:0.75rem;"></div>
+                    <div class="consultation-timer" id="consultTimer">⏱ 00:00</div>
+                    <div style="margin-top:1.5rem; display:flex; gap:0.75rem; flex-direction:column;">
+                        <button class="btn btn-success" onclick="callNext()" id="btn-complete-next">
+                            <i class="fa-solid fa-check"></i> Complete &amp; Next
                         </button>
                     </div>
                 </div>
 
-                <!-- Waiting Queue -->
-                <div class="card fade-in" style="padding: 0;">
-                    <div
-                        style="padding: 1.25rem 1.5rem; border-bottom: 1px solid #e2e8f0; background: #f8fafc; border-top-left-radius: 1rem; border-top-right-radius: 1rem;">
-                        <h3 style="margin: 0; font-size: 1rem; color: #64748b;">
-                            <i class="fa-solid fa-list-ol" style="margin-right: 0.5rem;"></i> Waiting Queue <span
-                                class="badge" style="background: #2563eb; color: white; margin-left: 0.5rem;"
-                                id="doc-queueCount">0</span>
-                        </h3>
+                <!-- Doctor Notes -->
+                <div class="card" style="margin-top:1.25rem;">
+                    <h3 style="margin-bottom:0.75rem; font-size:0.95rem;">
+                        <i class="fa-solid fa-pen-to-square" style="color:var(--primary);margin-right:0.4rem;"></i> Consultation Notes
+                    </h3>
+                    <textarea id="doctorNotes" placeholder="Enter notes for current patient..." rows="4"
+                        style="resize:vertical;"></textarea>
+                    <button class="btn btn-secondary" style="width:100%; margin-top:0.75rem;" onclick="saveNotes()" id="btn-save-notes">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Notes
+                    </button>
+                </div>
+            </div>
+
+            <!-- Waiting Queue -->
+            <div class="card fade-in" style="padding:0; overflow:hidden;">
+                <div class="queue-header">
+                    <h3 style="margin:0; font-size:1rem; color:var(--text-light);">
+                        <i class="fa-solid fa-list-ol" style="margin-right:0.5rem;"></i>
+                        Waiting Queue <span class="badge badge-normal" id="doc-queueCount" style="margin-left:0.5rem;">0</span>
+                    </h3>
+                    <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                        <span class="badge badge-emergency"><i class="fa-solid fa-triangle-exclamation"></i> Emergency</span>
+                        <span class="badge badge-senior"><i class="fa-solid fa-person-cane"></i> Senior</span>
+                        <span class="badge badge-normal"><i class="fa-solid fa-circle"></i> Normal</span>
                     </div>
-                    <div id="doc-queueList" style="max-height: 500px; overflow-y: auto;">
-                        <!-- Dynamic list -->
-                    </div>
+                </div>
+                <div id="doc-queueList" style="max-height:520px; overflow-y:auto;">
+                    <!-- Dynamic list -->
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- QR Modal (Shared) -->
-    <div id="qrModal">
-        <div class="modal-content fade-in">
-            <div style="margin-bottom: 1.5rem;">
-                <i class="fa-solid fa-ticket" style="font-size: 3rem; color: #2563eb;"></i>
+<!-- ===== QR TOKEN MODAL ===== -->
+<div id="qrModal">
+    <div class="modal-content fade-in">
+        <div style="margin-bottom:1rem;">
+            <div style="width:64px;height:64px;background:linear-gradient(135deg,#2563eb,#06d6a0);border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:2rem;color:white;">
+                <i class="fa-solid fa-ticket"></i>
             </div>
-            <h2 id="modalTitle" style="font-size: 1.5rem; margin-bottom: 0.5rem;">Token Generated</h2>
-            <p style="color: #64748b; font-size: 0.9rem;">Scan or use the link below to track status.</p>
+        </div>
+        <h2 id="modalTitle" style="font-size:1.75rem; margin-bottom:0.25rem;">Token #—</h2>
+        <div id="modalPriorityStrip"></div>
 
-            <div id="qrImageContainer"
-                style="margin: 1.5rem 0; padding: 1rem; background: #fff; border: 1px solid #e2e8f0; display: inline-block; border-radius: 0.5rem;">
-                <img id="qrImage" src="" alt="QR Code" style="width: 180px; height: 180px; display: block;">
-            </div>
+        <div id="modalETA" style="margin:0.75rem 0; font-size:0.95rem; color:var(--text-light);"></div>
 
-            <p style="margin-bottom: 1.5rem;">
-                <a id="trackLink" href="#" target="_blank" class="btn btn-secondary"
-                    style="width: 100%; justify-content: center;">
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Tracking Page
-                </a>
-            </p>
+        <div id="qrImageContainer"
+            style="margin:1.25rem 0;padding:1rem;background:#f8fafc;border:1px solid #e2e8f0;display:inline-block;border-radius:var(--radius);">
+            <img id="qrImage" src="" alt="QR Code" style="width:160px;height:160px;display:block;">
+        </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <a id="whatsappLink" href="#" target="_blank" class="btn"
-                    style="background-color: #25D366; color: white; text-decoration: none; justify-content: center;">
-                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
-                </a>
-                <button class="btn btn-secondary" onclick="window.print()">
-                    <i class="fa-solid fa-print"></i> Print
-                </button>
-            </div>
-            <button class="btn btn-primary" onclick="closeModal()" style="width: 100%; margin-top: 1rem;">
-                <i class="fa-solid fa-check"></i> Done
+        <a id="trackLink" href="#" target="_blank" class="btn btn-secondary" style="width:100%;justify-content:center;margin-bottom:0.75rem;">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Tracking Page
+        </a>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.75rem;">
+            <a id="whatsappLink" href="#" target="_blank" class="btn"
+                style="background:#25D366;color:white;text-decoration:none;justify-content:center;">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp
+            </a>
+            <button class="btn btn-secondary" onclick="window.print()" id="btn-print-token">
+                <i class="fa-solid fa-print"></i> Print
             </button>
         </div>
+        <button class="btn btn-primary" onclick="closeModal()" style="width:100%;" id="btn-done-modal">
+            <i class="fa-solid fa-check"></i> Done
+        </button>
     </div>
+</div>
 
-    <script src="/static/js/app.js"></script>
-    <script>
-        let updateInterval;
-        const form = document.getElementById('registrationForm');
-        const modal = document.getElementById('qrModal');
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
 
-        // --- NAVIGATION ---
-        function enterPortal(role) {
-            document.getElementById('role-selector').style.display = 'none';
-            document.getElementById('portal-container').style.display = 'block';
+<script src="/static/js/app.js"></script>
+<script>
+    let updateInterval;
+    let consultStartTime = null;
+    let consultTimerInterval = null;
+    let currentPatientId = null;
 
-            // Hide all views first
-            document.querySelectorAll('.dashboard-view').forEach(el => el.classList.remove('active'));
+    const form = document.getElementById('registrationForm');
+    const modal = document.getElementById('qrModal');
 
-            if (role === 'reception') {
-                document.getElementById('reception-view').classList.add('active');
-                document.getElementById('portal-title').innerHTML = 'Reception Portal';
-                startReceptionUpdates();
-            } else if (role === 'doctor') {
-                document.getElementById('doctor-view').classList.add('active');
-                document.getElementById('portal-title').innerHTML = 'Doctor Portal';
-                startDoctorUpdates();
+    // ===== PRIORITY HELPERS =====
+    const PRIORITY_ICONS = {
+        emergency: '<i class="fa-solid fa-triangle-exclamation"></i>',
+        senior: '<i class="fa-solid fa-person-cane"></i>',
+        normal: '<i class="fa-solid fa-circle"></i>'
+    };
+    const PRIORITY_LABELS = { emergency: 'EMERGENCY', senior: 'SENIOR', normal: 'Normal' };
+
+    function priorityBadge(priority) {
+        return `<span class="badge badge-${priority}">${PRIORITY_ICONS[priority] || ''} ${PRIORITY_LABELS[priority] || priority}</span>`;
+    }
+
+    // ===== AGE → AUTO SENIOR =====
+    document.getElementById('p_age').addEventListener('change', (e) => {
+        const age = parseInt(e.target.value);
+        if (age >= 60) {
+            document.getElementById('pri-senior').checked = true;
+            showToast('Auto-set to Senior priority (Age ≥ 60)', 'info');
+        }
+    });
+
+    // ===== NAVIGATION =====
+    function enterPortal(role) {
+        document.getElementById('role-selector').style.display = 'none';
+        document.getElementById('portal-container').style.display = 'block';
+        document.querySelectorAll('.dashboard-view').forEach(el => el.classList.remove('active'));
+
+        if (role === 'reception') {
+            document.getElementById('reception-view').classList.add('active');
+            document.getElementById('portal-title').textContent = 'Reception Portal';
+            startReceptionUpdates();
+        } else if (role === 'doctor') {
+            document.getElementById('doctor-view').classList.add('active');
+            document.getElementById('portal-title').textContent = "Doctor's Console";
+            startDoctorUpdates();
+        }
+    }
+
+    function exitPortal() {
+        document.getElementById('role-selector').style.display = 'flex';
+        document.getElementById('portal-container').style.display = 'none';
+        if (updateInterval) clearInterval(updateInterval);
+        if (consultTimerInterval) clearInterval(consultTimerInterval);
+    }
+
+    // ===== RECEPTION LOGIC =====
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-register');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner" style="width:20px;height:20px;border-width:2px;"></span> Registering...';
+
+        const name = document.getElementById('p_name').value.trim();
+        const phone = document.getElementById('p_phone').value.trim();
+        const age = parseInt(document.getElementById('p_age').value) || 0;
+        const priority = document.querySelector('input[name="priority"]:checked').value;
+
+        try {
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, phone, age, priority })
+            });
+            const data = await response.json();
+
+            if (data.id) {
+                // Modal
+                document.getElementById('modalTitle').textContent = `Token #${data.token}`;
+
+                const strip = document.getElementById('modalPriorityStrip');
+                strip.innerHTML = `<div class="modal-priority-strip MPS-${data.priority}">
+                    ${PRIORITY_ICONS[data.priority]} ${PRIORITY_LABELS[data.priority]} Priority
+                </div>`;
+
+                document.getElementById('modalETA').innerHTML = data.est_wait_minutes > 0
+                    ? `<span class="eta-chip"><i class="fa-regular fa-clock"></i> Est. wait: ~${data.est_wait_minutes} min</span>`
+                    : `<span class="eta-chip"><i class="fa-solid fa-bolt"></i> Next in queue!</span>`;
+
+                document.getElementById('qrImage').src = `data:image/png;base64,${data.qr_code}`;
+                document.getElementById('trackLink').href = data.qr_url;
+
+                const waMsg = `MediQueue: Hello ${name}, Token #${data.token} (${data.priority.toUpperCase()}). Est. wait: ~${data.est_wait_minutes} min. Track: ${data.qr_url}`;
+                document.getElementById('whatsappLink').href = `https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}`;
+
+                modal.style.display = 'flex';
+                form.reset();
+                document.getElementById('pri-normal').checked = true;
+                updateReceptionStats();
+                showToast(`Token #${data.token} issued for ${name}`, 'success');
+            } else {
+                showToast('Registration failed. Try again.', 'error');
             }
+        } catch (err) {
+            showToast('Error: ' + err.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-ticket"></i> Register & Issue Token';
         }
+    });
 
-        function exitPortal() {
-            document.getElementById('role-selector').style.display = 'flex';
-            document.getElementById('portal-container').style.display = 'none';
-            if (updateInterval) clearInterval(updateInterval);
-        }
+    function closeModal() { modal.style.display = 'none'; }
 
-        // --- RECEPTION LOGIC ---
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const name = document.getElementById('p_name').value;
-            const phone = document.getElementById('p_phone').value;
-
-            try {
-                const response = await fetch('/api/register', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, phone })
-                });
-                const data = await response.json();
-
-                if (data.id) {
-                    document.getElementById('modalTitle').innerText = `Token #${data.token}`;
-                    document.getElementById('qrImage').src = `data:image/png;base64,${data.qr_code}`;
-                    document.getElementById('trackLink').href = data.qr_url;
-
-                    // WhatsApp Logic (Free Alternative)
-                    const waMsg = `Hello ${name}, your Token is #${data.token}. Track live: ${data.qr_url}`;
-                    document.getElementById('whatsappLink').href = `https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}`;
-
-                    modal.style.display = 'flex';
-                    form.reset();
-                    updateReceptionStats();
-
-                    // SMS Feedback
-                    if (data.sms_success) {
-                        if (window.showToast) showToast("Token generated & SMS sent!", "success");
-                    } else {
-                        // Show warning for SMS failure
-                        const msg = data.sms_status || "SMS Failed (Check console)";
-                        if (window.showToast) showToast("⚠️ " + msg, "warning");
-                        else alert("⚠️ " + msg);
-                    }
-                } else {
-                    alert('Registration failed');
-                }
-            } catch (err) {
-                console.error(err);
-                alert('Registration failed: ' + err.message);
-            }
-        });
-
-        function closeModal() {
-            modal.style.display = 'none';
-        }
-
-        async function updateReceptionStats() {
+    async function updateReceptionStats() {
+        try {
             const res = await fetch('/api/queue');
             const data = await res.json();
-            document.getElementById('totalCount').innerText = (data.waiting.length + data.completed_count + (data.current ? 1 : 0));
-        }
+            const total = data.waiting.length + data.completed_count + (data.current ? 1 : 0);
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-waiting').textContent = data.count;
+            document.getElementById('stat-completed').textContent = data.completed_count;
+        } catch (e) {}
+    }
 
-        function startReceptionUpdates() {
+    function startReceptionUpdates() {
+        updateReceptionStats();
+        if (updateInterval) clearInterval(updateInterval);
+        updateInterval = setInterval(() => {
+            const el = document.getElementById('currentTime');
+            if (el) el.textContent = new Date().toLocaleTimeString();
             updateReceptionStats();
-            // Clock
-            if (updateInterval) clearInterval(updateInterval);
-            updateInterval = setInterval(() => {
-                const el = document.getElementById('currentTime');
-                if (el) el.innerText = new Date().toLocaleTimeString();
-            }, 1000);
-        }
+        }, 5000);
+        // Clock every second
+        setInterval(() => {
+            const el = document.getElementById('currentTime');
+            if (el) el.textContent = new Date().toLocaleTimeString();
+        }, 1000);
+    }
 
-        // --- DOCTOR LOGIC ---
-        async function updateDoctorDashboard() {
-            try {
-                const res = await fetch('/api/queue');
-                const data = await res.json();
+    // ===== DOCTOR LOGIC =====
+    async function updateDoctorDashboard() {
+        try {
+            const res = await fetch('/api/queue');
+            const data = await res.json();
 
-                // Current Patient
-                if (data.current) {
-                    document.getElementById('doc-currentToken').innerText = `#${data.current.token}`;
-                    document.getElementById('doc-currentName').innerText = data.current.name;
+            // Current patient
+            if (data.current) {
+                document.getElementById('doc-currentToken').textContent = `#${data.current.token}`;
+                document.getElementById('doc-currentName').textContent = data.current.name;
+                document.getElementById('doc-currentPriority').innerHTML = priorityBadge(data.current.priority);
+                currentPatientId = data.current.id;
+
+                // Update card gradient for emergency
+                const card = document.getElementById('current-patient-card');
+                if (data.current.priority === 'emergency') {
+                    card.style.background = 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)';
+                    card.style.boxShadow = '0 12px 40px rgba(220,38,38,0.4)';
+                } else if (data.current.priority === 'senior') {
+                    card.style.background = 'linear-gradient(135deg, #d97706 0%, #92400e 100%)';
+                    card.style.boxShadow = '0 12px 40px rgba(217,119,6,0.4)';
                 } else {
-                    document.getElementById('doc-currentToken').innerText = '--';
-                    document.getElementById('doc-currentName').innerText = 'No Patient';
+                    card.style.background = 'var(--gradient-primary)';
+                    card.style.boxShadow = '0 12px 40px rgba(37,99,235,0.4)';
                 }
 
-                // Waiting List
-                document.getElementById('doc-queueCount').innerText = data.waiting.length;
-                const container = document.getElementById('doc-queueList');
-                container.innerHTML = '';
-
-                data.waiting.forEach((p, index) => {
-                    const div = document.createElement('div');
-                    div.className = 'queue-item fade-in';
-                    div.style.animationDelay = `${index * 0.05}s`;
-                    div.innerHTML = `
-                         <div style="display: flex; align-items: center;">
-                            <span style="font-weight: 700; color: #2563eb; font-size: 1.1rem; width: 60px;">#${p.token}</span>
-                            <span style="font-weight: 500; color: #1e293b;">${p.name}</span>
-                        </div>
-                        <span class="badge badge-waiting"><i class="fa-regular fa-clock" style="margin-right: 4px;"></i> Waiting</span>
-                    `;
-                    container.appendChild(div);
-                });
-
-                if (data.waiting.length === 0) {
-                    container.innerHTML = '<div class="empty-state"><i class="fa-solid fa-clipboard-check" style="font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.5;"></i><br>No patients in queue</div>';
+                if (!consultStartTime) {
+                    consultStartTime = Date.now();
+                    startConsultTimer();
                 }
-
-            } catch (err) {
-                console.error("Doctor update failed", err);
+            } else {
+                document.getElementById('doc-currentToken').textContent = '--';
+                document.getElementById('doc-currentName').textContent = 'No Patient';
+                document.getElementById('doc-currentPriority').innerHTML = '';
+                currentPatientId = null;
+                consultStartTime = null;
+                if (consultTimerInterval) { clearInterval(consultTimerInterval); consultTimerInterval = null; }
+                document.getElementById('consultTimer').textContent = '⏱ 00:00';
+                document.getElementById('current-patient-card').style.background = 'var(--gradient-primary)';
             }
-        }
 
-        async function callNext() {
-            await fetch('/api/next', { method: 'POST' });
-            updateDoctorDashboard();
-        }
+            // Queue list
+            document.getElementById('doc-queueCount').textContent = data.waiting.length;
+            const container = document.getElementById('doc-queueList');
+            container.innerHTML = '';
 
-        function startDoctorUpdates() {
-            updateDoctorDashboard();
-            updateInterval = setInterval(updateDoctorDashboard, 5000);
-        }
+            if (data.waiting.length === 0) {
+                container.innerHTML = `<div class="empty-state">
+                    <i class="fa-solid fa-clipboard-check" style="font-size:2.5rem;margin-bottom:0.75rem;opacity:0.3;"></i>
+                    <br>Queue is empty
+                </div>`;
+                return;
+            }
 
-    </script>
+            data.waiting.forEach((p, i) => {
+                const div = document.createElement('div');
+                div.className = `queue-item priority-${p.priority} fade-in`;
+                div.style.animationDelay = `${i * 0.04}s`;
+                div.innerHTML = `
+                    <div style="display:flex;align-items:center;gap:0.75rem;flex:1;min-width:0;">
+                        <div class="priority-dot ${p.priority}"></div>
+                        <span style="font-weight:800;color:var(--primary);font-size:1.1rem;font-family:'Outfit',sans-serif;min-width:48px;">#${p.token}</span>
+                        <div style="min-width:0;">
+                            <div style="font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
+                            <div style="font-size:0.78rem;color:var(--text-light);">Age: ${p.age || '—'}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.75rem;flex-shrink:0;">
+                        <span class="eta-chip"><i class="fa-regular fa-clock"></i> ~${p.est_wait_minutes}m</span>
+                        ${priorityBadge(p.priority)}
+                        ${p.priority !== 'emergency' ? `<button class="btn btn-danger" style="padding:0.4rem 0.75rem;font-size:0.78rem;" onclick="callEmergency(${p.id})" title="Call Emergency">
+                            <i class="fa-solid fa-siren"></i>
+                        </button>` : ''}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        } catch (err) {
+            console.error('Doctor update failed', err);
+        }
+    }
+
+    function startConsultTimer() {
+        if (consultTimerInterval) clearInterval(consultTimerInterval);
+        consultTimerInterval = setInterval(() => {
+            if (!consultStartTime) return;
+            const elapsed = Math.floor((Date.now() - consultStartTime) / 1000);
+            const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+            const s = (elapsed % 60).toString().padStart(2, '0');
+            document.getElementById('consultTimer').textContent = `⏱ ${m}:${s}`;
+        }, 1000);
+    }
+
+    async function callNext() {
+        const btn = document.getElementById('btn-call-next');
+        btn.disabled = true;
+        consultStartTime = null;
+        try {
+            const res = await fetch('/api/next', { method: 'POST' });
+            const data = await res.json();
+            if (data.patient) {
+                showToast(`Calling: ${data.patient.name} — Token #${data.patient.token}`, 'success');
+            } else {
+                showToast('Queue is empty!', 'info');
+            }
+            consultStartTime = Date.now();
+            await updateDoctorDashboard();
+        } catch (e) {
+            showToast('Error calling next patient', 'error');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function callEmergency(patientId) {
+        if (!confirm('Call this patient as EMERGENCY? This will immediately end the current consultation.')) return;
+        const formData = new FormData();
+        formData.append('patient_id', patientId);
+        try {
+            const res = await fetch('/api/call-emergency', { method: 'POST', body: formData });
+            const data = await res.json();
+            showToast(data.message || 'Emergency called!', 'error');
+            consultStartTime = Date.now();
+            await updateDoctorDashboard();
+        } catch (e) {
+            showToast('Error', 'error');
+        }
+    }
+
+    async function saveNotes() {
+        if (!currentPatientId) { showToast('No active patient', 'info'); return; }
+        const notes = document.getElementById('doctorNotes').value;
+        try {
+            await fetch('/api/update-notes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ patient_id: currentPatientId, notes })
+            });
+            showToast('Notes saved!', 'success');
+        } catch (e) {
+            showToast('Failed to save notes', 'error');
+        }
+    }
+
+    function startDoctorUpdates() {
+        updateDoctorDashboard();
+        if (updateInterval) clearInterval(updateInterval);
+        updateInterval = setInterval(updateDoctorDashboard, 5000);
+    }
+
+    // ===== TOAST =====
+    function showToast(msg, type = 'info') {
+        const icons = { success: 'fa-check-circle', error: 'fa-circle-xmark', info: 'fa-circle-info', warning: 'fa-triangle-exclamation' };
+        const colors = { success: '#06d6a0', error: '#ef4444', info: '#2563eb', warning: '#f59e0b' };
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type] || 'fa-circle-info'}" style="color:${colors[type]};font-size:1.2rem;"></i><span>${msg}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.4s'; }, 3000);
+        setTimeout(() => toast.remove(), 3500);
+    }
+
+    window.showToast = showToast;
+</script>
 </body>
-
 </html>
